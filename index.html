@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0c10;--bg2:#111318;--bg3:#181c24;--bg4:#1e2330;
+  --border:#ffffff12;--border2:#ffffff20;
+  --text:#e8eaf0;--text2:#8b90a0;--text3:#555a6a;
+  --accent:#4f8ef7;--accent2:#6366f1;--accent-glow:#4f8ef730;
+  --green:#22c55e;--green-bg:#22c55e15;
+  --amber:#f59e0b;--amber-bg:#f59e0b15;
+  --red:#ef4444;--red-bg:#ef444415;
+  --teal:#14b8a6;--teal-bg:#14b8a615;
+  --purple:#a855f7;--purple-bg:#a855f715;
+  --radius:10px;--radius-lg:16px;
+  font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
+
+/* NAV */
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:0;height:52px}
+.nav-logo{font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.5px;margin-right:32px}
+.nav-logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.nav-tab{padding:6px 14px;border-radius:6px;cursor:pointer;color:var(--text2);font-size:12px;font-weight:500;transition:all .15s;border:none;background:none}
+.nav-tab:hover{background:var(--bg3);color:var(--text)}
+.nav-tab.active{background:var(--accent);color:#fff}
+.nav-right{display:flex;align-items:center;gap:10px}
+.badge-alert{background:var(--red);color:#fff;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+
+/* LAYOUT */
+.shell{display:flex;height:calc(100vh - 52px)}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:16px 12px;flex-shrink:0;overflow-y:auto}
+.main{flex:1;overflow-y:auto;padding:20px}
+
+/* SIDEBAR */
+.sidebar-section{margin-bottom:20px}
+.sidebar-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;padding:0 8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:12px;font-weight:500;transition:all .15s}
+.sidebar-item:hover{background:var(--bg3);color:var(--text)}
+.sidebar-item.active{background:var(--accent-glow);color:var(--accent)}
+.sidebar-item .icon{width:16px;text-align:center;font-size:14px}
+.sidebar-badge{margin-left:auto;background:var(--red-bg);color:var(--red);border-radius:12px;padding:1px 7px;font-size:10px;font-weight:600}
+.sidebar-badge.green{background:var(--green-bg);color:var(--green)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.kpi-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.kpi-card:hover{border-color:var(--border2)}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.06;transform:translate(20px,-20px)}
+.kpi-card.blue::before{background:var(--accent)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.amber::before{background:var(--amber)}
+.kpi-card.red::before{background:var(--red)}
+.kpi-card.purple::before{background:var(--purple)}
+.kpi-label{font-size:11px;color:var(--text2);margin-bottom:8px;font-weight:500}
+.kpi-value{font-size:24px;font-weight:600;letter-spacing:-0.5px;line-height:1}
+.kpi-value.blue{color:var(--accent)}
+.kpi-value.green{color:var(--green)}
+.kpi-value.amber{color:var(--amber)}
+.kpi-value.red{color:var(--red)}
+.kpi-value.purple{color:var(--purple)}
+.kpi-change{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.kpi-change.up{color:var(--green)}
+.kpi-change.down{color:var(--red)}
+
+/* SECTION */
+.section-row{display:grid;gap:16px;margin-bottom:16px}
+.r-2{grid-template-columns:1fr 1fr}
+.r-3{grid-template-columns:2fr 1fr 1fr}
+.r-32{grid-template-columns:3fr 2fr}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text)}
+.card-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.card-action{font-size:11px;color:var(--accent);cursor:pointer;font-weight:500}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+.data-table td{padding:10px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg3);color:var(--text)}
+.data-table td:first-child{color:var(--text);font-weight:500}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.badge.green{background:var(--green-bg);color:var(--green)}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.blue{background:var(--accent-glow);color:var(--accent)}
+.badge.purple{background:var(--purple-bg);color:var(--purple)}
+.badge.teal{background:var(--teal-bg);color:var(--teal)}
+
+/* SCORE BAR */
+.score-bar{height:6px;border-radius:3px;background:var(--bg4);overflow:hidden;margin-top:4px}
+.score-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* SEMAFORO */
+.semaforo{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.semaforo.green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.semaforo.amber{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.semaforo.red{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+/* CHART BARS */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:100px;padding-top:10px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .5s ease;cursor:pointer;min-height:4px}
+.bar-label{font-size:9px;color:var(--text3);text-align:center}
+.bar-val{font-size:9px;color:var(--text2);font-family:'DM Mono',monospace}
+
+/* PIPELINE */
+.funnel{display:flex;gap:8px;margin-top:4px}
+.funnel-stage{flex:1;text-align:center}
+.funnel-bar-wrap{height:80px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+.funnel-bar-inner{width:100%;border-radius:4px;transition:height .5s}
+.funnel-label{font-size:10px;color:var(--text2);margin-bottom:2px}
+.funnel-count{font-size:14px;font-weight:600;color:var(--text)}
+.funnel-val{font-size:10px;color:var(--text3)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg3);padding:3px;border-radius:8px;margin-bottom:16px}
+.tab-btn{flex:1;padding:6px;border-radius:6px;border:none;background:none;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+.tab-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px #0004}
+
+/* ALERTS */
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:8px;margin-bottom:8px}
+.alert-item.red{background:var(--red-bg);border:1px solid #ef444430}
+.alert-item.amber{background:var(--amber-bg);border:1px solid #f59e0b30}
+.alert-item.blue{background:var(--accent-glow);border:1px solid #4f8ef730}
+.alert-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.alert-text{flex:1}
+.alert-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.alert-desc{font-size:11px;color:var(--text2)}
+.alert-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* EXEC RANKING */
+.exec-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.exec-row:last-child{border-bottom:none}
+.exec-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.exec-info{flex:1}
+.exec-name{font-size:12px;font-weight:600;color:var(--text)}
+.exec-meta{font-size:10px;color:var(--text2)}
+.exec-revenue{font-size:13px;font-weight:600;color:var(--green);font-family:'DM Mono',monospace}
+
+/* MINI MAP */
+.geo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.geo-item{background:var(--bg3);border-radius:6px;padding:8px;text-align:center;cursor:pointer;transition:background .15s}
+.geo-item:hover{background:var(--bg4)}
+.geo-name{font-size:11px;color:var(--text);font-weight:500}
+.geo-val{font-size:13px;font-weight:600;color:var(--accent);margin-top:2px}
+.geo-bar{height:3px;border-radius:2px;background:var(--bg4);margin-top:6px}
+.geo-fill{height:100%;border-radius:2px;background:var(--accent)}
+
+/* CLIENT 360 */
+.client-360{display:none}
+.client-360.active{display:block}
+.client-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.client-initial{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.client-name{font-size:20px;font-weight:600;color:var(--text)}
+.client-meta{font-size:12px;color:var(--text2);margin-top:4px}
+.client-score-big{font-size:32px;font-weight:700;color:var(--green)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.info-item{background:var(--bg3);border-radius:8px;padding:12px}
+.info-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.info-value{font-size:13px;color:var(--text);font-weight:500}
+
+/* PROSPECTS */
+.prospect-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+.filter-pill.active,.filter-pill:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* VIEWS */
+.view{display:none}
+.view.active{display:block}
+
+/* REACTIVACION */
+.reac-item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg3);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:background .15s}
+.reac-item:hover{background:var(--bg4)}
+.reac-time{font-size:10px;color:var(--red);font-weight:600;background:var(--red-bg);padding:2px 7px;border-radius:12px}
+
+/* CROSS SELL */
+.cross-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.cross-item:hover{border-color:var(--accent)}
+.cross-icon{font-size:20px;width:36px;height:36px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cross-rec{font-size:10px;color:var(--accent);font-weight:600}
+.cross-name{font-size:12px;font-weight:600;color:var(--text)}
+.cross-why{font-size:11px;color:var(--text2)}
+
+/* IA */
+.ia-card{background:linear-gradient(135deg,#1a1f35,#0f1428);border:1px solid #4f8ef730;border-radius:var(--radius-lg);padding:20px;margin-bottom:12px}
+.ia-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ia-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+.ia-title{font-size:13px;font-weight:600;color:var(--accent)}
+.ia-items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ia-item{background:#ffffff06;border-radius:8px;padding:12px;border:1px solid #ffffff08}
+.ia-item-label{font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.ia-item-value{font-size:15px;font-weight:600;color:var(--text)}
+.ia-item-sub{font-size:10px;color:var(--text2);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-logo">+<span>marka</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showView('clientes',this)">Clientes 360°</button>
+    <button class="nav-tab" onclick="showView('reactivacion',this)">Reactivación</button>
+    <button class="nav-tab" onclick="showView('prospectos',this)">Prospectos</button>
+    <button class="nav-tab" onclick="showView('ia',this)">IA & Predicción</button>
+  </div>
+  <div class="nav-right">
+    <span class="badge-alert">7 alertas</span>
+    <div class="avatar">DG</div>
+  </div>
+</div>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Filtros</div>
+    <div class="sidebar-item active" onclick="setFilter(this)"><span class="icon">◉</span> Todos los clientes</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">●</span> Activos <span class="sidebar-badge green">47</span></div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">●</span> En riesgo <span class="sidebar-badge">8</span></div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">●</span> Inactivos <span class="sidebar-badge">12</span></div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">●</span> Nuevos este mes <span class="sidebar-badge green">5</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Ejecutivo</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">👤</span> Sofía Martínez</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">👤</span> Diego Ruiz</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">👤</span> Ana Colman</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">👤</span> Javier López</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Industria</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🛍</span> Retail</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏦</span> Finanzas</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏥</span> Salud</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">💻</span> Tecnología</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🎓</span> Educación</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Tamaño</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏢</span> Corporativo</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏢</span> Grande</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏠</span> Mediana</div>
+    <div class="sidebar-item" onclick="setFilter(this)"><span class="icon">🏠</span> PyME</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="kpi-grid">
+    <div class="kpi-card blue"><div class="kpi-label">Clientes Activos</div><div class="kpi-value blue">47</div><div class="kpi-change up">▲ 12% vs año ant.</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Ingresos Mensuales</div><div class="kpi-value green">₲ 285M</div><div class="kpi-change up">▲ 18% vs mes ant.</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Ticket Promedio</div><div class="kpi-value amber">₲ 6.1M</div><div class="kpi-change up">▲ 5% este trimestre</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Clientes en Riesgo</div><div class="kpi-value red">8</div><div class="kpi-change down">▼ Requieren acción</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Tasa Retención</div><div class="kpi-value purple">87%</div><div class="kpi-change up">▲ 3pp vs año ant.</div></div>
+  </div>
+  <div class="kpi-grid" style="margin-bottom:16px">
+    <div class="kpi-card blue"><div class="kpi-label">Ingresos Anuales</div><div class="kpi-value blue">₲ 2.4B</div><div class="kpi-change up">▲ 22% vs año ant.</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Clientes Nuevos Mes</div><div class="kpi-value green">5</div><div class="kpi-change up">▲ Meta: 4 clientes</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Oportunidades</div><div class="kpi-value amber">23</div><div class="kpi-change up">₲ 890M en pipeline</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Clientes Perdidos</div><div class="kpi-value red">3</div><div class="kpi-change down">▼ Este trimestre</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Clientes Históricos</div><div class="kpi-value purple">72</div><div class="kpi-change up">12 reactivables</div></div>
+  </div>
+  <div class="section-row r-32">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Ranking Top Clientes</div><div class="card-sub">Por facturación anual · Score comercial incluido</div></div>
+        <span class="card-action" onclick="showView('clientes',null)">Ver fichas 360° →</span>
+      </div>
+      <table class="data-table"><thead><tr><th>#</th><th>Empresa</th><th>Rubro</th><th>Ejecutivo</th><th>Facturación</th><th>Score</th><th>Estado</th></tr></thead>
+      <tbody id="top-clients-table"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Ventas por Ejecutivo</div></div>
+      <div id="exec-ranking"></div>
+    </div>
+  </div>
+  <div class="section-row r-3">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Evolución de Ingresos</div></div>
+      <div class="bar-chart" id="monthly-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Embudo Comercial</div><div class="card-sub">₲ 890M total pipeline</div></div>
+      <div class="funnel" id="funnel-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Clientes por Industria</div></div>
+      <div id="rubro-list"></div>
+    </div>
+  </div>
+  <div class="section-row r-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Alertas Automáticas</div><span class="badge red">7 activas</span></div>
+      <div id="alerts-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Distribución Geográfica</div><div class="card-sub">Paraguay · Clientes activos</div></div>
+      <div class="geo-grid" id="geo-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENTES 360 -->
+<div id="view-clientes" class="view">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <div><div class="card-title">Base de Clientes · Ficha 360°</div><div class="card-sub">Click en un cliente para ver su perfil completo</div></div>
+      <span class="badge blue">47 activos</span>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Empresa</th><th>Contacto</th><th>Rubro</th><th>Tamaño</th><th>Servicios</th><th>Última Reunión</th><th>Score</th><th>Estado</th></tr></thead>
+      <tbody id="clients-full-body"></tbody>
+    </table>
+  </div>
+  <div id="client-detail" class="client-360">
+    <div class="client-header">
+      <div class="client-initial" id="detail-initial" style="background:#4f8ef720;color:var(--accent)"></div>
+      <div style="flex:1">
+        <div class="client-name" id="detail-name"></div>
+        <div class="client-meta" id="detail-meta"></div>
+        <div style="display:flex;gap:8px;margin-top:8px" id="detail-badges"></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Score Comercial</div>
+        <div class="client-score-big" id="detail-score"></div>
+        <div id="detail-semaforo" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="section-row r-2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">Información General</div>
+        <div class="info-grid" id="detail-info"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">Historial Comercial</div>
+        <div id="detail-history"></div>
+        <div class="card-title" style="margin:12px 0 8px">Próxima Acción</div>
+        <div id="detail-next"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REACTIVACION -->
+<div id="view-reactivacion" class="view">
+  <div class="section-row r-2">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Clientes para Reactivar</div><div class="card-sub">Ordenados por urgencia y potencial de recuperación</div></div>
+        <span class="badge red">12 inactivos</span>
+      </div>
+      <div id="reactivation-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Oportunidades de Cross-Selling</div><div class="card-sub">Servicios sugeridos por IA para clientes activos</div></div>
+      <div id="cross-sell-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Resumen de Pérdida y Recuperación</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--red)">3</div><div style="font-size:11px;color:var(--text2);margin-top:4px">Clientes perdidos<br>este año</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--amber)">12</div><div style="font-size:11px;color:var(--text2);margin-top:4px">Sin compras<br>+6 meses</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--green)">5</div><div style="font-size:11px;color:var(--text2);margin-top:4px">Reactivados<br>este año</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;text-align:center"><div style="font-size:28px;font-weight:700;color:var(--accent)">₲ 145M</div><div style="font-size:11px;color:var(--text2);margin-top:4px">Recuperado en<br>reactivaciones</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROSPECTOS -->
+<div id="view-prospectos" class="view">
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Pipeline Comercial · Prospectos</div><div class="card-sub">23 oportunidades activas · ₲ 890M en pipeline</div></div>
+      <div class="prospect-filters">
+        <button class="filter-pill active" onclick="filterPros(this,'todos')">Todos</button>
+        <button class="filter-pill" onclick="filterPros(this,'caliente')">Caliente</button>
+        <button class="filter-pill" onclick="filterPros(this,'tibio')">Tibio</button>
+        <button class="filter-pill" onclick="filterPros(this,'frio')">Frío</button>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Empresa</th><th>Contacto</th><th>Cargo</th><th>Servicio</th><th>Presupuesto</th><th>Origen</th><th>Estado</th><th>Prob. Cierre</th><th>Ejecutivo</th></tr></thead>
+      <tbody id="prospects-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- IA -->
+<div id="view-ia" class="view">
+  <div class="ia-card">
+    <div class="ia-header">
+      <div class="ia-dot"></div>
+      <div class="ia-title">Motor de Inteligencia Artificial · +marka Intelligence</div>
+      <span class="badge blue">Activo</span>
+    </div>
+    <div class="ia-items" id="ia-items"></div>
+  </div>
+  <div class="section-row r-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Predicciones de Riesgo</div><div class="card-sub">Clientes con mayor probabilidad de fuga en 90 días</div></div>
+      <table class="data-table"><thead><tr><th>Cliente</th><th>Riesgo</th><th>Razón Principal</th><th>Acción IA</th></tr></thead><tbody id="risk-table"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Predicción de Valor Futuro</div><div class="card-sub">LTV estimado próximos 12 meses</div></div>
+      <table class="data-table"><thead><tr><th>Cliente</th><th>LTV Actual</th><th>LTV Proyectado</th><th>Potencial</th></tr></thead><tbody id="ltv-table"></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Recomendaciones Estratégicas · IA</div></div>
+    <div id="ia-recommendations"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+const topClients=[
+  {r:1,name:'Banco Continental',rubro:'Finanzas',exec:'Sofía M.',fact:'₲ 340M',score:92,estado:'green',label:'Expandir'},
+  {r:2,name:'SuperSeis Retail',rubro:'Retail',exec:'Diego R.',fact:'₲ 280M',score:88,estado:'green',label:'Expandir'},
+  {r:3,name:'Clinica Los Cedros',rubro:'Salud',exec:'Ana C.',fact:'₲ 210M',score:75,estado:'amber',label:'Mantener'},
+  {r:4,name:'TechPy Solutions',rubro:'Tecnología',exec:'Javier L.',fact:'₲ 185M',score:82,estado:'green',label:'Expandir'},
+  {r:5,name:'UniNorte',rubro:'Educación',exec:'Sofía M.',fact:'₲ 160M',score:71,estado:'amber',label:'Mantener'},
+  {r:6,name:'Agro Paraguay',rubro:'Agro',exec:'Diego R.',fact:'₲ 120M',score:45,estado:'red',label:'Recuperar'},
+  {r:7,name:'Constructora Ita',rubro:'Construcción',exec:'Ana C.',fact:'₲ 95M',score:68,estado:'amber',label:'Mantener'},
+];
+const execData=[
+  {name:'Sofía Martínez',initials:'SM',color:'#4f8ef7',clients:14,revenue:'₲ 680M',pct:92},
+  {name:'Diego Ruiz',initials:'DR',color:'#22c55e',clients:12,revenue:'₲ 510M',pct:69},
+  {name:'Ana Colman',initials:'AC',color:'#a855f7',clients:11,revenue:'₲ 420M',pct:57},
+  {name:'Javier López',initials:'JL',color:'#f59e0b',clients:10,revenue:'₲ 380M',pct:51},
+];
+const monthly=[180,210,195,240,265,230,280,295,270,310,285,320];
+const months=['E','F','M','A','M','J','J','A','S','O','N','D'];
+const funnelData=[
+  {label:'Prospectos',count:48,val:'₲ 1.8B',pct:100,color:'#4f8ef7'},
+  {label:'Contactados',count:35,val:'₲ 1.2B',pct:73,color:'#a855f7'},
+  {label:'Propuesta',count:23,val:'₲ 890M',pct:48,color:'#f59e0b'},
+  {label:'Negociación',count:12,val:'₲ 460M',pct:25,color:'#14b8a6'},
+  {label:'Cierre',count:5,val:'₲ 190M',pct:10,color:'#22c55e'},
+];
+const rubros=[
+  {name:'Finanzas',count:11,pct:23,color:'#4f8ef7'},
+  {name:'Retail',count:9,pct:19,color:'#22c55e'},
+  {name:'Salud',count:8,pct:17,color:'#ef4444'},
+  {name:'Tecnología',count:7,pct:15,color:'#a855f7'},
+  {name:'Educación',count:6,pct:13,color:'#f59e0b'},
+  {name:'Otros',count:6,pct:13,color:'#8b90a0'},
+];
+const alerts=[
+  {type:'red',icon:'⚠',title:'Banco del Norte sin contacto hace 78 días',desc:'Cuenta estratégica · Ejecutivo: Javier López · Facturación: ₲ 80M/año',time:'Urgente'},
+  {type:'red',icon:'📉',title:'Agro Paraguay · caída de facturación -45%',desc:'Pasó de ₲ 220M a ₲ 120M · Riesgo alto de pérdida de cuenta',time:'Esta semana'},
+  {type:'amber',icon:'🔔',title:'3 oportunidades sin seguimiento hace 14 días',desc:'Pipeline en riesgo: TechStart, MediPlus, EduGroup · Total: ₲ 95M',time:'Requiere acción'},
+  {type:'amber',icon:'⚡',title:'Concentración excesiva en Top 3 clientes',desc:'Banco Continental + SuperSeis + Clínica Los Cedros = 55% de ingresos',time:'Riesgo estructural'},
+  {type:'blue',icon:'💡',title:'5 clientes listos para up-selling',desc:'Análisis IA detectó oportunidad de ₲ 120M adicionales este trimestre',time:'Oportunidad'},
+];
+const geoData=[
+  {name:'Asunción',val:24,pct:100},{name:'Central',val:12,pct:50},
+  {name:'Alto Paraná',val:5,pct:21},{name:'Itapúa',val:3,pct:13},
+  {name:'Caaguazú',val:2,pct:8},{name:'Otros',val:1,pct:4},
+];
+const fullClients=[
+  {name:'Banco Continental',contact:'María Alvarez',rubro:'Finanzas',size:'Corporativo',services:'Branding, Digital, PR, Events',last:'12/04/2025',score:92,estado:'green',cargo:'Gerente Mktg',tel:'+595 21 333-4444',email:'malvarez@banco.com.py',year:2018,fact:'₲ 340M',rent:'68%',sat:'⭐⭐⭐⭐⭐',recompra:'95%',exec:'Sofía Martínez',obs:'Cliente estratégico. Expansión Q3 2025 confirmada.'},
+  {name:'SuperSeis Retail',contact:'Carlos Benítez',rubro:'Retail',size:'Corporativo',services:'Digital, Branding, Social',last:'08/04/2025',score:88,estado:'green',cargo:'Dir. Comercial',tel:'+595 21 444-5555',email:'cbenitez@superseis.com.py',year:2019,fact:'₲ 280M',rent:'62%',sat:'⭐⭐⭐⭐⭐',recompra:'90%',exec:'Diego Ruiz',obs:'Renovación contrato anual en julio. Alta satisfacción.'},
+  {name:'Clínica Los Cedros',contact:'Dr. Pérez Rivas',rubro:'Salud',size:'Grande',services:'Branding, Digital',last:'25/03/2025',score:75,estado:'amber',cargo:'Director Gral.',tel:'+595 21 555-6666',email:'dperez@cedros.com.py',year:2021,fact:'₲ 210M',rent:'55%',sat:'⭐⭐⭐⭐',recompra:'70%',exec:'Ana Colman',obs:'Interesado en ampliar a servicios de eventos.'},
+  {name:'TechPy Solutions',contact:'Laura Rodríguez',rubro:'Tecnología',size:'Mediana',services:'Digital, Social, SEO',last:'15/04/2025',score:82,estado:'green',cargo:'CEO',tel:'+595 21 666-7777',email:'lrodriguez@techpy.com.py',year:2020,fact:'₲ 185M',rent:'71%',sat:'⭐⭐⭐⭐',recompra:'85%',exec:'Javier López',obs:'Crecimiento acelerado. Potencial de duplicar contrato.'},
+  {name:'UniNorte',contact:'Rector Sánchez',rubro:'Educación',size:'Grande',services:'Branding, Eventos',last:'01/04/2025',score:71,estado:'amber',cargo:'Rector',tel:'+595 21 777-8888',email:'rector@uninorte.edu.py',year:2022,fact:'₲ 160M',rent:'48%',sat:'⭐⭐⭐',recompra:'65%',exec:'Sofía Martínez',obs:'Ampliar a digital. Temporada alta: feb-marzo.'},
+  {name:'Agro Paraguay',contact:'Roberto Acosta',rubro:'Agro',size:'Grande',services:'Branding',last:'10/02/2025',score:45,estado:'red',cargo:'Gerente Gral.',tel:'+595 61 234-5678',email:'racosta@agropy.com.py',year:2020,fact:'₲ 120M',rent:'32%',sat:'⭐⭐',recompra:'35%',exec:'Diego Ruiz',obs:'URGENTE: caída severa de facturación. Reunión pendiente.'},
+];
+const reactivation=[
+  {name:'Distribuidora Nativa',months:14,prev:'₲ 95M',exec:'Sofía M.',reason:'No renovó por presupuesto',potential:'alto'},
+  {name:'Seguro Nacional',months:10,prev:'₲ 75M',exec:'Diego R.',reason:'Cambio de ejecutivo interno',potential:'alto'},
+  {name:'Hotel La Hacienda',months:8,prev:'₲ 55M',exec:'Ana C.',reason:'Pausa por reformas',potential:'medio'},
+  {name:'Farmacia Mbaretê',months:7,prev:'₲ 40M',exec:'Javier L.',reason:'Competidor más barato',potential:'medio'},
+  {name:'Consorcio Ñemby',months:6,prev:'₲ 30M',exec:'Diego R.',reason:'Proyecto pausado',potential:'bajo'},
+];
+const crossSell=[
+  {icon:'📱',client:'Clínica Los Cedros',rec:'Agregar Social Media',why:'Solo tiene Branding. Potencial: ₲ 35M/año',prob:'85%'},
+  {icon:'🎯',client:'UniNorte',rec:'Agregar Marketing Digital',why:'Solo hace Eventos. Temporada ideal ahora',prob:'78%'},
+  {icon:'🎬',client:'TechPy Solutions',rec:'Agregar Video Marketing',why:'Crecimiento acelerado. Usan solo Digital',prob:'72%'},
+  {icon:'📊',client:'Agro Paraguay',rec:'Agregar Consultoría Estratégica',why:'Caída de ventas → necesitan reposicionamiento',prob:'60%'},
+];
+const prospects=[
+  {name:'Copetrol SA',contact:'Ing. Mendoza',cargo:'Dir. Ops.',service:'Branding + Digital',budget:'₲ 180M',origin:'Referido',estado:'caliente',prob:'85%',exec:'Sofía M.'},
+  {name:'MediPlus Farma',contact:'Dra. Viera',cargo:'Mktg Manager',service:'Digital',budget:'₲ 95M',origin:'Inbound',estado:'caliente',prob:'72%',exec:'Ana C.'},
+  {name:'TechStart PY',contact:'CEO García',cargo:'CEO',service:'Branding',budget:'₲ 60M',origin:'LinkedIn',estado:'tibio',prob:'55%',exec:'Javier L.'},
+  {name:'Supermercado Ideal',contact:'Roberto Ríos',cargo:'Gerente Mktg',service:'Social + Digital',budget:'₲ 120M',origin:'Evento',estado:'caliente',prob:'80%',exec:'Diego R.'},
+  {name:'Hotel Sol del Este',contact:'María Gómez',cargo:'Dir. Comercial',service:'Branding',budget:'₲ 45M',origin:'Cold outreach',estado:'frio',prob:'30%',exec:'Javier L.'},
+  {name:'EduGroup PY',contact:'Dr. Almeida',cargo:'Rector',service:'Eventos + Digital',budget:'₲ 85M',origin:'Referido',estado:'tibio',prob:'50%',exec:'Sofía M.'},
+  {name:'Industrias Mbopí',contact:'Ing. Torres',cargo:'CEO',service:'Branding completo',budget:'₲ 220M',origin:'Inbound',estado:'caliente',prob:'68%',exec:'Diego R.'},
+];
+const iaItems=[
+  {label:'Próximo Servicio Ideal',value:'Social Media',sub:'Para 8 clientes con solo 1 servicio'},
+  {label:'Clientes en Riesgo Predictivo',value:'8 clientes',sub:'Modelo ML con 89% precisión'},
+  {label:'Mejor Momento de Contacto',value:'Martes 10-11am',sub:'Tasa de respuesta +34% vs promedio'},
+  {label:'Valor Futuro Estimado (12M)',value:'₲ 3.6B',sub:'Con cross-selling ejecutado'},
+  {label:'Probabilidad de Crecimiento',value:'94%',sub:'Si se activan recomendaciones IA'},
+  {label:'ROI de Reactivación',value:'380%',sub:'12 clientes reactivables · ₲ 145M est.'},
+];
+const riskTable=[
+  {name:'Agro Paraguay',risk:82,reason:'Caída -45% facturación',action:'Reunión estratégica urgente'},
+  {name:'Banco del Norte',risk:71,reason:'Sin contacto 78 días',action:'Llamada ejecutivo hoy'},
+  {name:'Hotel Paraíso',risk:65,reason:'Contrato vence en 30 días',action:'Propuesta renovación'},
+  {name:'Consorcio Ñemby',risk:58,reason:'Un solo servicio contratado',action:'Presentar portafolio completo'},
+];
+const ltvTable=[
+  {name:'Banco Continental',current:'₲ 340M',projected:'₲ 490M',pot:'green'},
+  {name:'TechPy Solutions',current:'₲ 185M',projected:'₲ 320M',pot:'green'},
+  {name:'SuperSeis Retail',current:'₲ 280M',projected:'₲ 370M',pot:'green'},
+  {name:'UniNorte',current:'₲ 160M',projected:'₲ 195M',pot:'amber'},
+];
+const iaRecs=[
+  {icon:'🚀',title:'Implementar programa de account expansion',desc:'5 clientes premium con potencial de +₲ 120M si se presentan servicios complementarios. ROI estimado: 3.2x en 6 meses.'},
+  {icon:'🛡',title:'Plan de retención para 8 cuentas en riesgo',desc:'₲ 850M en riesgo. Asignar ejecutivo senior a Agro Paraguay y Banco del Norte esta semana.'},
+  {icon:'♻',title:'Campaña de reactivación Q3 2025',desc:'12 clientes reactivables representan ₲ 145M potenciales. Tasa de éxito histórica: 42%.'},
+  {icon:'📈',title:'Diversificar concentración de portafolio',desc:'Top 3 clientes = 55% ingresos. Acelerar adquisición de clientes medianos para reducir riesgo sistémico.'},
+];
+
+function renderAll(){
+  // Top clients
+  document.getElementById('top-clients-table').innerHTML=topClients.map(c=>`
+    <tr onclick="showClientDetail(${topClients.indexOf(c)})" style="cursor:pointer">
+      <td><span style="color:var(--text3);font-family:'DM Mono',monospace">${c.r}</span></td>
+      <td><b>${c.name}</b></td>
+      <td><span class="badge teal">${c.rubro}</span></td>
+      <td style="color:var(--text2)">${c.exec}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">${c.fact}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;max-width:60px"><div class="score-bar"><div class="score-fill" style="width:${c.score}%;background:${c.estado==='green'?'var(--green)':c.estado==='amber'?'var(--amber)':'var(--red)'}"></div></div></div>
+          <span style="font-size:11px;font-weight:600;color:var(--text)">${c.score}</span>
+        </div>
+      </td>
+      <td><span class="semaforo ${c.estado}"></span> <span class="badge ${c.estado}">${c.label}</span></td>
+    </tr>`).join('');
+  // Exec ranking
+  document.getElementById('exec-ranking').innerHTML=execData.map(e=>`
+    <div class="exec-row">
+      <div class="exec-avatar" style="background:${e.color}20;color:${e.color}">${e.initials}</div>
+      <div class="exec-info">
+        <div class="exec-name">${e.name}</div>
+        <div class="exec-meta">${e.clients} cuentas</div>
+        <div class="score-bar" style="margin-top:4px"><div class="score-fill" style="width:${e.pct}%;background:${e.color}"></div></div>
+      </div>
+      <div class="exec-revenue">${e.revenue}</div>
+    </div>`).join('');
+  // Monthly chart
+  const mx=Math.max(...monthly);
+  document.getElementById('monthly-chart').innerHTML=monthly.map((v,i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${v>=280?'₲'+v+'M':''}</div>
+      <div class="bar" style="height:${Math.round((v/mx)*85)}px;background:${v===mx?'var(--green)':'var(--accent)'}${v===mx?'':'88'}" title="${months[i]}: ₲${v}M"></div>
+      <div class="bar-label">${months[i]}</div>
+    </div>`).join('');
+  // Funnel
+  document.getElementById('funnel-chart').innerHTML=funnelData.map(f=>`
+    <div class="funnel-stage">
+      <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="height:${Math.round(f.pct*0.7)}px;background:${f.color}25;border:1px solid ${f.color}50;border-radius:4px"></div></div>
+      <div class="funnel-count" style="color:${f.color}">${f.count}</div>
+      <div class="funnel-label">${f.label}</div>
+      <div class="funnel-val">${f.val}</div>
+    </div>`).join('');
+  // Rubros
+  document.getElementById('rubro-list').innerHTML=rubros.map(r=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="width:8px;height:8px;border-radius:50%;background:${r.color};flex-shrink:0"></div>
+      <div style="flex:1;font-size:12px;color:var(--text)">${r.name}</div>
+      <div style="font-size:11px;color:var(--text2)">${r.count}</div>
+      <div style="width:60px"><div class="score-bar"><div class="score-fill" style="width:${r.pct*4}px;max-width:100%;background:${r.color}"></div></div></div>
+      <div style="font-size:11px;color:var(--text2);width:28px;text-align:right">${r.pct}%</div>
+    </div>`).join('');
+  // Alerts
+  document.getElementById('alerts-list').innerHTML=alerts.map(a=>`
+    <div class="alert-item ${a.type}">
+      <div class="alert-icon">${a.icon}</div>
+      <div class="alert-text">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-desc">${a.desc}</div>
+        <div class="alert-time">${a.time}</div>
+      </div>
+    </div>`).join('');
+  // Geo
+  document.getElementById('geo-grid').innerHTML=geoData.map(g=>`
+    <div class="geo-item">
+      <div class="geo-name">${g.name}</div>
+      <div class="geo-val">${g.val}</div>
+      <div class="geo-bar"><div class="geo-fill" style="width:${g.pct}%"></div></div>
+    </div>`).join('');
+  // Full clients
+  document.getElementById('clients-full-body').innerHTML=fullClients.map((c,i)=>`
+    <tr onclick="showClientDetail(${i})" style="cursor:pointer">
+      <td>${c.name}</td>
+      <td style="color:var(--text2)">${c.contact}<br><span style="font-size:10px;color:var(--text3)">${c.cargo}</span></td>
+      <td><span class="badge teal">${c.rubro}</span></td>
+      <td><span class="badge blue">${c.size}</span></td>
+      <td style="font-size:11px;color:var(--text2)">${c.services}</td>
+      <td style="font-size:11px;color:var(--text3)">${c.last}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><span class="semaforo ${c.estado}"></span><b style="font-size:13px">${c.score}</b></div></td>
+      <td><span class="badge ${c.estado}">${c.estado==='green'?'Expandir':c.estado==='amber'?'Mantener':'Recuperar'}</span></td>
+    </tr>`).join('');
+  // Reactivation
+  document.getElementById('reactivation-list').innerHTML=reactivation.map(r=>`
+    <div class="reac-item">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">${r.name}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">${r.reason}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Prev: ${r.prev} · ${r.exec}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="reac-time">${r.months}m inactivo</span>
+        <div style="margin-top:4px"><span class="badge ${r.potential==='alto'?'green':r.potential==='medio'?'amber':'red'}">${r.potential} potencial</span></div>
+      </div>
+    </div>`).join('');
+  // Cross sell
+  document.getElementById('cross-sell-list').innerHTML=crossSell.map(c=>`
+    <div class="cross-item">
+      <div class="cross-icon">${c.icon}</div>
+      <div style="flex:1">
+        <div class="cross-rec">IA Recomienda · ${c.prob} prob.</div>
+        <div class="cross-name">${c.client}</div>
+        <div class="cross-why">${c.why}</div>
+      </div>
+    </div>`).join('');
+  // Prospects
+  renderProspects('todos');
+  // IA
+  document.getElementById('ia-items').innerHTML=iaItems.map(i=>`
+    <div class="ia-item">
+      <div class="ia-item-label">${i.label}</div>
+      <div class="ia-item-value">${i.value}</div>
+      <div class="ia-item-sub">${i.sub}</div>
+    </div>`).join('');
+  document.getElementById('risk-table').innerHTML=riskTable.map(r=>`
+    <tr>
+      <td>${r.name}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;max-width:60px"><div class="score-bar"><div class="score-fill" style="width:${r.risk}%;background:var(--red)"></div></div></div><span style="color:var(--red);font-weight:700">${r.risk}%</span></div></td>
+      <td style="color:var(--text2)">${r.reason}</td>
+      <td><span class="badge amber">${r.action}</span></td>
+    </tr>`).join('');
+  document.getElementById('ltv-table').innerHTML=ltvTable.map(l=>`
+    <tr>
+      <td>${l.name}</td>
+      <td style="font-family:'DM Mono',monospace">${l.current}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--green);font-weight:600">${l.projected}</td>
+      <td><span class="badge ${l.pot}">▲ Crecimiento</span></td>
+    </tr>`).join('');
+  document.getElementById('ia-recommendations').innerHTML=iaRecs.map(r=>`
+    <div style="display:flex;gap:16px;padding:14px;background:var(--bg3);border-radius:10px;margin-bottom:8px">
+      <div style="font-size:24px;flex-shrink:0">${r.icon}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">${r.title}</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">${r.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function showClientDetail(i){
+  const c=fullClients[i];
+  document.getElementById('client-detail').classList.add('active');
+  document.getElementById('detail-initial').textContent=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  document.getElementById('detail-name').textContent=c.name;
+  document.getElementById('detail-meta').innerHTML=c.cargo+' · '+c.contact+' · '+c.email+' · '+c.tel;
+  document.getElementById('detail-badges').innerHTML='<span class="badge teal">'+c.rubro+'</span><span class="badge blue">'+c.size+'</span><span class="badge '+c.estado+'">'+c.exec+'</span>';
+  document.getElementById('detail-score').textContent=c.score+'/100';
+  document.getElementById('detail-semaforo').innerHTML='<span class="badge '+c.estado+'">'+(c.estado==='green'?'🟢 Expandir':c.estado==='amber'?'🟡 Mantener':'🔴 Recuperar')+'</span>';
+  document.getElementById('detail-info').innerHTML=[
+    ['Año de ingreso',c.year],['Facturación',c.fact],
+    ['Rentabilidad',c.rent],['Satisfacción',c.sat],
+    ['Prob. recompra',c.recompra],['Ejecutivo',c.exec],
+  ].map(function(a){return '<div class="info-item"><div class="info-label">'+a[0]+'</div><div class="info-value">'+a[1]+'</div></div>';}).join('');
+  document.getElementById('detail-history').innerHTML='<div style="font-size:12px;color:var(--text2);line-height:1.8"><div><b style="color:var(--text)">Servicios activos:</b> '+c.services+'</div><div><b style="color:var(--text)">Última reunión:</b> '+c.last+'</div><div><b style="color:var(--text)">Observaciones:</b> '+c.obs+'</div></div>';
+  document.getElementById('detail-next').innerHTML='<div class="alert-item blue"><div class="alert-icon">📅</div><div class="alert-text"><div class="alert-title">Programar seguimiento</div><div class="alert-desc">Basado en historial · Recomendado: próxima semana</div></div></div>';
+  // Switch to clients view
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-clientes').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab')[1].classList.add('active');
+}
+
+function renderProspects(filter){
+  var filtered=filter==='todos'?prospects:prospects.filter(function(p){return p.estado===filter;});
+  document.getElementById('prospects-body').innerHTML=filtered.map(function(p){
+    return '<tr><td>'+p.name+'</td><td style="color:var(--text2)">'+p.contact+'</td><td style="color:var(--text3)">'+p.cargo+'</td><td style="font-size:11px">'+p.service+'</td><td style="font-family:\'DM Mono\',monospace;font-weight:600;color:var(--green)">'+p.budget+'</td><td><span class="badge blue">'+p.origin+'</span></td><td><span class="badge '+(p.estado==='caliente'?'red':p.estado==='tibio'?'amber':'blue')+'">'+p.estado+'</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;max-width:50px"><div class="score-bar"><div class="score-fill" style="width:'+parseInt(p.prob)+'%;background:'+(parseInt(p.prob)>70?'var(--green)':parseInt(p.prob)>50?'var(--amber)':'var(--red)')+'"></div></div></div><span style="font-size:11px;font-weight:600">'+p.prob+'</span></div></td><td style="font-size:11px;color:var(--text2)">'+p.exec+'</td></tr>';
+  }).join('');
+}
+
+function showView(name,btn){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+}
+
+function setFilter(el){
+  document.querySelectorAll('.sidebar-item').forEach(function(i){i.classList.remove('active');});
+  el.classList.add('active');
+}
+
+function filterPros(el,val){
+  document.querySelectorAll('.filter-pill').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  renderProspects(val);
+}
+
+renderAll();
+</script>
+</body>
+</html>
